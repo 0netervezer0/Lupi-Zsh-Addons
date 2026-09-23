@@ -1,7 +1,7 @@
 # Lupi Zsh Addons
 ## Simple addons for your zsh terminal
 
-> ## Install on macOS
+> ## Install or update on macOS
 
 ```bash
 git clone https://github.com/0netervezer0/Lupi-Zsh-Addons
@@ -9,7 +9,7 @@ cd Lupi-Zsh-Addons/build/macos/
 chmod u+x lupi
 sudo mv lupi /usr/local/bin/
 ```
-> ## Install on Linux
+> ## Install or update on Linux
 
 ```bash
 git clone https://github.com/0netervezer0/Lupi-Zsh-Addons
