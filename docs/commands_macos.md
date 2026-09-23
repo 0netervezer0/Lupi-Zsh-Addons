@@ -36,17 +36,30 @@ cd ~/blackbird
 python3 blackbird.py --username $arg0$
 ```
 
+Optional arguments can be marked with `?`:
+
+```bash
+#!/bin/bash
+echo "User: $?arg0$"
+```
+
 Then run it as:
 
 ```bash
 lupi myscript username
+# or without the optional argument
+lupi myscript
 ```
 
 Rules:
-- `$arg0$` is the first argument
-- `$arg1$` is the second argument, and so on
-- the number of passed arguments must exactly match the number of placeholders used in the script
-- if the script expects 2 arguments and the user passes 3, the command exits with an error
+- `$arg0$` is the first required argument
+- `$arg1$` is the second required argument, and so on
+- `$?arg0$` is the first optional argument
+- `$?arg1$` is the second optional argument, and so on
+- required arguments must be passed, otherwise the script exits with an error
+- optional arguments may be omitted without crashing the script
+- if the script expects 2 required arguments and the user passes 3, the command exits with an error
+- if a required placeholder is missing, the command exits with an error
 
 ### Short aliases
 | Alias | Full command |

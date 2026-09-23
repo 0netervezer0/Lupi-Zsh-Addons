@@ -1,4 +1,4 @@
-// Lupi Zsh Addons v1.2
+// Lupi Zsh Addons v1.2.1
 // * Function Header File * //
 
 #ifndef FUNCTIONS_H

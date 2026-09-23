@@ -1,4 +1,4 @@
-// Lupi Zsh Addons v1.2
+// Lupi Zsh Addons v1.2.1
 // * Function Description File * //
 
 #include <stdio.h>
@@ -138,6 +138,8 @@ static void write_script_template( const char* path ) {
         "#!/bin/bash\n\n"
         "# Lupi script template\n"
         "# Usage: lupi <script-name> <arg0> <arg1> ...\n"
+        "# Required: $arg0$ $arg1$\n"
+        "# Optional: $?arg2$ (no error if the argument is not passed)\n"
         "# Example: lupi myscript $arg0$ $arg1$\n"
         "# Replace $arg0$, $arg1$, ... with the values you pass to lupi.\n"
         "# Example command: python3 blackbird --username $arg0$\n\n"
@@ -147,16 +149,27 @@ static void write_script_template( const char* path ) {
     chmod( path, 0755 );
 }
 
-static int get_script_placeholder_index( const char* text, const char** next ) {
-    if ( strncmp( text, "$arg", 4 ) != 0 ) {
+static int get_script_placeholder_index( const char* text, const char** next, int* isOptional ) {
+    if ( isOptional != NULL ) {
+        *isOptional = 0;
+    }
+
+    if ( strncmp( text, "$?arg", 5 ) == 0 ) {
+        if ( isOptional != NULL ) {
+            *isOptional = 1;
+        }
+        text += 5;
+    } else if ( strncmp( text, "$arg", 4 ) != 0 ) {
+        return -1;
+    } else {
+        text += 4;
+    }
+
+    if ( *text == '\0' || !isdigit( (unsigned char)*text ) ) {
         return -1;
     }
 
-    const char* digits = text + 4;
-    if ( *digits == '\0' || !isdigit( (unsigned char)*digits ) ) {
-        return -1;
-    }
-
+    const char* digits = text;
     const char* cursor = digits;
     while ( *cursor != '\0' && isdigit( (unsigned char)*cursor ) ) {
         cursor++;
@@ -187,17 +200,22 @@ static int should_ignore_placeholder( const char* placeholderPos, const char* co
     return *cursor == '#';
 }
 
-static int count_script_placeholders( const char* content ) {
-    int expected = 0;
+static void count_script_placeholders( const char* content, int* requiredCount, int* maxCount ) {
+    int required = 0;
+    int maximum = 0;
     const char* cursor = content;
 
     while ( *cursor != '\0' ) {
         const char* next = NULL;
-        int index = get_script_placeholder_index( cursor, &next );
+        int isOptional = 0;
+        int index = get_script_placeholder_index( cursor, &next, &isOptional );
         if ( index >= 0 ) {
             if ( !should_ignore_placeholder( cursor, content ) ) {
-                if ( index + 1 > expected ) {
-                    expected = index + 1;
+                if ( index + 1 > maximum ) {
+                    maximum = index + 1;
+                }
+                if ( !isOptional && index + 1 > required ) {
+                    required = index + 1;
                 }
             }
             cursor = next;
@@ -206,7 +224,12 @@ static int count_script_placeholders( const char* content ) {
         }
     }
 
-    return expected;
+    if ( requiredCount != NULL ) {
+        *requiredCount = required;
+    }
+    if ( maxCount != NULL ) {
+        *maxCount = maximum;
+    }
 }
 
 static char* shell_escape_argument( const char* value ) {
@@ -262,10 +285,20 @@ int execute_script_with_arguments( const char* scriptPath, int argCount, char* c
     fclose( file );
     content[readCount] = '\0';
 
-    int expectedArgs = count_script_placeholders( content );
-    if ( argCount != expectedArgs ) {
-        fprintf( stderr, "%s Script '%s' expects %d argument(s), but %d were passed\n",
-            FLAG_ERR, scriptPath, expectedArgs, argCount );
+    int requiredArgs = 0;
+    int maxArgs = 0;
+    count_script_placeholders( content, &requiredArgs, &maxArgs );
+
+    if ( argCount < requiredArgs ) {
+        fprintf( stderr, "%s Script '%s' expects at least %d argument(s), but %d were passed\n",
+            FLAG_ERR, scriptPath, requiredArgs, argCount );
+        free( content );
+        return 1;
+    }
+
+    if ( argCount > maxArgs ) {
+        fprintf( stderr, "%s Script '%s' accepts up to %d argument(s), but %d were passed\n",
+            FLAG_ERR, scriptPath, maxArgs, argCount );
         free( content );
         return 1;
     }
@@ -281,7 +314,8 @@ int execute_script_with_arguments( const char* scriptPath, int argCount, char* c
     const char* cursor = content;
     while ( *cursor != '\0' ) {
         const char* next = NULL;
-        int index = get_script_placeholder_index( cursor, &next );
+        int isOptional = 0;
+        int index = get_script_placeholder_index( cursor, &next, &isOptional );
         if ( index >= 0 ) {
             if ( should_ignore_placeholder( cursor, content ) ) {
                 while ( cursor < next ) {
@@ -292,6 +326,11 @@ int execute_script_with_arguments( const char* scriptPath, int argCount, char* c
             }
 
             if ( index >= argCount ) {
+                if ( isOptional ) {
+                    cursor = next;
+                    continue;
+                }
+
                 fprintf( stderr, "%s Placeholder $arg%d$ used but no argument was provided\n", FLAG_ERR, index );
                 free( processed );
                 free( content );
@@ -319,7 +358,7 @@ int execute_script_with_arguments( const char* scriptPath, int argCount, char* c
     processed[processedLen] = '\0';
     free( content );
 
-    char tempPath[] = "/tmp/lupi-script-XXXXXX.sh";
+    char tempPath[] = "/tmp/lupi-script-XXXXXX";
     int fd = mkstemp( tempPath );
     if ( fd == -1 ) {
         free( processed );

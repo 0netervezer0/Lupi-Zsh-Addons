@@ -1,4 +1,4 @@
-// Lupi Zsh Addons v1.2
+// Lupi Zsh Addons v1.2.1
 // * Main File * //
 
 #include "functions.h"
@@ -65,7 +65,7 @@ int main( int argc, char* argv[] ) {
 
     if ( argc < 2 ) {
         if ( get_os_type() == 9 ) {
-            fprintf( stderr, "%s Lupi Zsh Addons v1.2\nUse:\n"
+            fprintf( stderr, "%s Lupi Zsh Addons v1.2.1\nUse:\n"
                 "  Default tools:\n"
                 "   help / -h - the command list\n"
                 "   cache - the terminal cache size and clean it\n"
@@ -86,11 +86,10 @@ int main( int argc, char* argv[] ) {
                 "      remove / rm [script name] - remove your script\n"
                 "      list / ls - return a list of your scripts\n"
                 "      create / a [script name] [.sh file path] - create or copy a script\n"
-                "     Aliases: -h help, -v version, -s script, a create, e edit, rn rename, rm remove, ls list\n"
                 "     Repository: https://github.com/0netervezer0/Lupi-Zsh-Addons\n", FLAG_WARN );
             return 1;
         } else {
-            fprintf( stderr, "%s Lupi Zsh Addons v1.2\nUse:\n"
+            fprintf( stderr, "%s Lupi Zsh Addons v1.2.1\nUse:\n"
                 "  Default tools:\n"
                 "   help / -h - the command list\n"
                 "   cache - the terminal cache size and clean it\n"
@@ -109,7 +108,6 @@ int main( int argc, char* argv[] ) {
                 "      remove / rm [script name] - remove your script\n"
                 "      list / ls - return a list of your scripts\n"
                 "      create / a [script name] [.sh file path] - create or copy a script\n"
-                "     Aliases: -h help, -v version, -s script, a create, e edit, rn rename, rm remove, ls list\n"
                 "     Repository: https://github.com/0netervezer0/Lupi-Zsh-Addons\n", FLAG_WARN );
             return 1;
         }
@@ -299,7 +297,7 @@ int main( int argc, char* argv[] ) {
 
     } else if ( strcmp( cmd, "help" ) == 0 ) {
         if ( get_os_type() == 9 ) {
-            fprintf( stderr, "%s Lupi Zsh Addons v1.2\nUse:\n"
+            fprintf( stderr, "%s Lupi Zsh Addons v1.2.1\nUse:\n"
                 "  Default tools:\n"
                 "   help / -h - the command list\n"
                 "   version / -v - show version and repository\n"
@@ -321,10 +319,9 @@ int main( int argc, char* argv[] ) {
                 "      remove / rm [script name] - remove your script\n"
                 "      list / ls - return a list of your scripts\n"
                 "      create / a [script name] [.sh file path] - create or copy a script\n"
-                "     Aliases: -h help, -v version, -s script, a create, e edit, rn rename, rm remove, ls list\n"
                 "     Repository: https://github.com/0netervezer0/Lupi-Zsh-Addons\n", FLAG_WARN );
         } else {
-            fprintf( stderr, "%s Lupi Zsh Addons v1.2\nUse:\n"
+            fprintf( stderr, "%s Lupi Zsh Addons v1.2.1\nUse:\n"
                 "  Default tools:\n"
                 "   help / -h - the command list\n"
                 "   version / -v - show version and repository\n"
@@ -344,12 +341,11 @@ int main( int argc, char* argv[] ) {
                 "      remove / rm [script name] - remove your script\n"
                 "      list / ls - return a list of your scripts\n"
                 "      create / a [script name] [.sh file path] - create or copy a script\n"
-                "     Aliases: -h help, -v version, -s script, a create, e edit, rn rename, rm remove, ls list\n"
                 "     Repository: https://github.com/0netervezer0/Lupi-Zsh-Addons\n", FLAG_WARN );
         }
 
     } else if ( strcmp( cmd, "version" ) == 0 ) {
-        printf( "%s Lupi Zsh Addons v1.2\n", FLAG_OK );
+        printf( "%s Lupi Zsh Addons v1.2.1\n", FLAG_OK );
         printf( "Repository: https://github.com/0netervezer0/Lupi-Zsh-Addons\n" );
 
     } else {
