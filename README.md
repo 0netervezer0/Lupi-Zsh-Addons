@@ -22,3 +22,12 @@ Ready! Now use it with command ```lupi```
 You can delete Lupi-Zsh-Addons folder (repository folder) after installation.
 > ### [Usage on macOS](docs/commands_macos.md)
 > ### [Usage on Linux](docs/commands_linux.md)
+
+## Build from source
+
+From the repository root on macOS or Linux, run
+
+```bash
+cc main/*.c -o lupi
+./lupi --help
+```

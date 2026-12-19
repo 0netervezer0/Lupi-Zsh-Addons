@@ -1,12 +1,11 @@
 // Lupi Zsh Addons v1.2.1
-// * Function Header File * //
+// Shell, terminal and filesystem utilities
 
-#ifndef FUNCTIONS_H
-#define FUNCTIONS_H
+#ifndef SHELL_UTILS_H
+#define SHELL_UTILS_H
 
 
-// ! System functions
-// * Function to get system type
+// Platform codes used by the CLI: 9 = macOS, 8 = Linux, 0 = unsupported.
 int get_os_type();
 
 // ! "Default commands"
@@ -29,15 +28,5 @@ void print_file_contents( const char* filepath );
 // * Functions for "rc" command
 void view_zshrc();
 void edit_zshrc();
-
-// * Functions for "script" command
-void script_create( const char* name, const char* scriptPath );
-void script_create_empty( const char* name );
-void script_edit( const char* name );
-void script_rename( const char* oldName, const char* newName );
-void script_remove( const char* name );
-void script_list();
-int execute_script_with_arguments( const char* scriptPath, int argCount, char* const args[] );
-
 
 #endif

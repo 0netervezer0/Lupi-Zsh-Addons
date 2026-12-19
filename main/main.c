@@ -1,7 +1,9 @@
 // Lupi Zsh Addons v1.2.1
-// * Main File * //
+// Command-line aliases and dispatch
 
-#include "functions.h"
+#include "shell_utils.h"
+#include "script_manager.h"
+#include "output.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -12,18 +14,6 @@
 #include <limits.h>
 #include <errno.h>
 #include <time.h>
-
-#define RED     "\033[1;31m"
-#define GREEN   "\033[1;32m"
-#define YELLOW  "\033[1;33m"
-#define BLUE    "\033[1;34m"
-#define RESET   "\033[0m"
-
-#define FLAG_ERR   RED     "[X]" RESET
-#define FLAG_WARN  YELLOW  "[!]" RESET
-#define FLAG_INFO  BLUE    "[?]" RESET
-#define FLAG_OK    GREEN    "[✓]" RESET
-
 
 static const char* normalize_command( const char* value ) {
     if ( value == NULL ) {
@@ -58,9 +48,7 @@ static const char* normalize_command( const char* value ) {
     return value;
 }
 
-// Main function
 int main( int argc, char* argv[] ) {
-    // Chek os type
     if ( get_os_type() == 0 ) { return 1; }
 
     if ( argc < 2 ) {
@@ -113,7 +101,7 @@ int main( int argc, char* argv[] ) {
         }
     }
 
-    // commands
+    // Resolve aliases before dispatch. Only the script subcommands use scriptCmd.
     const char* cmd = normalize_command( argv[1] );
     const char* scriptCmd = argc >= 3 ? normalize_command( argv[2] ) : "";
 
@@ -121,54 +109,26 @@ int main( int argc, char* argv[] ) {
         show_disk_space();
 
     } else if ( strcmp( cmd, "script" ) == 0 ) {
-        if ( argc >= 3 ) {
-            if ( strcmp( scriptCmd, "edit" ) == 0 ) {
-                if ( argc == 4 ) {
-                    script_edit( argv[3] );
-                } else {
-                    fprintf( stderr, "%s Usage: script [option] [script name]\n"
-                    "     Options:\n"
-                    "      edit - edit your script using nano\n"
-                    "      rename - rename your script\n"
-                    "      remove - remove your script\n", FLAG_WARN );
-                }
-            } else if ( strcmp( scriptCmd, "rename" ) == 0 ) {
-                if ( argc == 5 ) {
-                    script_rename( argv[3], argv[4] );
-                } else {
-                    fprintf( stderr, "%s Usage: script rename [old script name] [new script name]\n"
-                    "      - rename your script in ~/my scripts\n", FLAG_WARN );
-                }
-            } else if ( strcmp( scriptCmd, "remove" ) == 0 ) {
-                if ( argc == 4 ) {
-                    script_remove( argv[3] );
-                } else {
-                    fprintf( stderr, "%s Usage: script [option] [script name]\n"
-                    "     Options:\n"
-                    "      edit - edit your script using nano\n"
-                    "      rename - rename your script\n"
-                    "      remove  - remove your script\n", FLAG_WARN );
-                }
-            } else if ( strcmp( scriptCmd, "create" ) == 0 ) {
-                if ( argc == 5 ) {
-                    script_create( argv[3], argv[4] );
-                } else if ( argc == 4 ) {
-                    script_create_empty( argv[3] );
-                } else {
-                    fprintf( stderr, "%s Usage: script create [script name] [.sh file path]\n"
-                    "     - сreates a command that executes your script\n"
-                    "       (https://github.com/0netervezer0/Lupi-Zsh-Addons/README.md for more)\n",
-                    FLAG_WARN );
-                }
-            } else if ( strcmp( scriptCmd, "list" ) == 0 ) {
-                script_list();
-            } else {
-                fprintf( stderr, "%s Usage: script create [script name] [.sh file path]\n"
-                "     - сreates a command that executes your script\n"
-                "       (https://github.com/0netervezer0/Lupi-Zsh-Addons/README.md for more)\n",
-                FLAG_WARN );
-            }
-        } else { fprintf( stderr, "%s Not enough arguments! Use 'help'\n", FLAG_ERR ); }
+        if ( strcmp( scriptCmd, "create" ) == 0 ) {
+            if ( argc == 5 ) return script_create( argv[3], argv[4] );
+            if ( argc == 4 ) return script_create_empty( argv[3] );
+            fprintf( stderr, "%s Usage: lupi script create <name> [file.sh]\n", FLAG_WARN );
+        } else if ( strcmp( scriptCmd, "edit" ) == 0 ) {
+            if ( argc == 4 ) return script_edit( argv[3] );
+            fprintf( stderr, "%s Usage: lupi script edit <name>\n", FLAG_WARN );
+        } else if ( strcmp( scriptCmd, "rename" ) == 0 ) {
+            if ( argc == 5 ) return script_rename( argv[3], argv[4] );
+            fprintf( stderr, "%s Usage: lupi script rename <old-name> <new-name>\n", FLAG_WARN );
+        } else if ( strcmp( scriptCmd, "remove" ) == 0 ) {
+            if ( argc == 4 ) return script_remove( argv[3] );
+            fprintf( stderr, "%s Usage: lupi script remove <name>\n", FLAG_WARN );
+        } else if ( strcmp( scriptCmd, "list" ) == 0 ) {
+            if ( argc == 3 ) return script_list();
+            fprintf( stderr, "%s Usage: lupi script list\n", FLAG_WARN );
+        } else {
+            fprintf( stderr, "%s Usage: lupi script <create|edit|rename|remove|list>\n", FLAG_WARN );
+        }
+        return 1;
 
     } else if ( strcmp( cmd, "rc" ) == 0 ) {
         if ( argc == 3 ) {
@@ -220,6 +180,7 @@ int main( int argc, char* argv[] ) {
         print_file_contents( filepath );
 
     } else if ( strcmp( cmd, "cache" ) == 0 ) {
+        // Linux clears history only. macOS also clears saved Zsh sessions.
         if ( get_os_type() == 8 ) {
             const char* homeDir = getenv( "HOME" );
             if ( homeDir == NULL ) {
@@ -282,14 +243,14 @@ int main( int argc, char* argv[] ) {
             long totalCacheSize = dirSize + zshHistorySize;
             printf( "%s Cache size: %ld bytes\n", FLAG_WARN, totalCacheSize );
 
-            printf( "%s Clean cache? (y/n): ", FLAG_INFO, RESET );
+            printf( "%s Clean cache? (y/n): ", FLAG_INFO );
             char response;
             scanf( " %c", &response );
 
             if ( response == 'y' || response == 'Y' ) {
                 clear_directory( sessionsDir );
                 clear_zsh_history( homeDir );
-                printf( "%s Cache cleaned\n", FLAG_OK, RESET );
+                printf( "%s Cache cleaned\n", FLAG_OK );
             } else {
                 printf( "Clean cancelled\n" );
             }
@@ -349,7 +310,7 @@ int main( int argc, char* argv[] ) {
         printf( "Repository: https://github.com/0netervezer0/Lupi-Zsh-Addons\n" );
 
     } else {
-        // Try to execute user script from ~/my scripts
+        // Built-in commands take precedence over scripts with the same name.
         const char* homeDir = getenv( "HOME" );
         if ( homeDir ) {
             char scriptPath[1024];
@@ -362,7 +323,7 @@ int main( int argc, char* argv[] ) {
             }
         }
 
-        fprintf( stderr, "%s Unknown argument '%s'. Use 'help' to see the command list\n", FLAG_ERR, cmd, RESET );
+        fprintf( stderr, "%s Unknown argument '%s'. Use 'help' to see the command list\n", FLAG_ERR, cmd );
         return 1;
     }
 
