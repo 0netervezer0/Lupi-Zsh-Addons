@@ -1,77 +1,31 @@
-# Lupi Zsh Addons
-> ## Usage on macOS
+# Lupi v1.2.1 on macOS
 
-### Default commands
-| Command | Description |
-| ------------- | ------------- |
-| help / -h | Returns the command list and aliases |
-| version / -v | Prints the current version and repository URL |
-| cache | Returns the terminal cache size and asks whether to clean it |
-| new | Starts a new terminal session |
-| newc | Starts a new terminal session in the current directory |
-| space | Returns disk usage of the home directory |
+[Installation](../README.md#install-or-update) · [Script commands](../README.md#managing-scripts) · [Script arguments](../README.md#passing-arguments)
 
-### Environment commands
-| Command | Description |
-| ------------- | ------------- |
-| rc view | Returns .zshrc file contents |
-| rc edit | Edits .zshrc using nano |
+Use the bundled Apple Silicon binary or build from source on Intel Macs.
 
-### Script commands
-| Command | Description |
-| ------------- | ------------- |
-| script / -s create / a [name] [.sh file] | Creates a copy of a shell script in `~/my scripts` and makes it callable via `lupi [name]` |
-| script / -s create / a [name] | Creates an empty script template in `~/my scripts` with argument instructions |
-| script / -s edit / e [name] | Opens an existing script in nano |
-| script / -s rename / rn [old-name] [new-name] | Renames a script in `~/my scripts` |
-| script / -s remove / rm [name] | Deletes a selected script |
-| script / -s list / ls | Returns a list of all user scripts |
+## Terminal and Zsh
 
-### Script arguments
-Use placeholders in the script body:
+| Command | What it does |
+| --- | --- |
+| `lupi help`, `lupi -h`, `lupi --help` | Shows commands and aliases. |
+| `lupi version`, `lupi -v`, `lupi --version` | Prints the version and repository URL. |
+| `lupi space` | Runs `df -h ~` to show free and used space on the filesystem containing your home directory. |
+| `lupi new` | Opens Terminal in your home directory. |
+| `lupi newc` | Opens Terminal in the current working directory. |
+| `lupi hist` | Prints the saved contents of `~/.zsh_history`. |
+| `lupi rc view` | Prints `~/.zshrc`. |
+| `lupi rc edit` | Opens `~/.zshrc` in `$EDITOR`, falling back to nano if unset. |
+| `lupi cache` | Reports the size of saved Zsh data and asks whether to clear it. |
 
-```bash
-#!/bin/bash
-cd ~/blackbird
-python3 blackbird.py --username $arg0$
-```
+### What does `lupi cache` clear?
 
-Optional arguments can be marked with `?`:
+Lupi counts `~/.zsh_history` and the files under `~/.zsh_sessions/`. The sessions directory must exist. Confirming clears the history file and deletes the contents of the sessions directory.
 
-```bash
-#!/bin/bash
-echo "User: $?arg0$"
-```
+Enter `n` to keep your data. **Only enter `y` or `Y` if you want to delete it.** Lupi does not create a backup.
 
-Then run it as:
+## Personal scripts
 
-```bash
-lupi myscript username
-# or without the optional argument
-lupi myscript
-```
+Use `lupi script create greet` to open a new template in nano. Add `echo Hello`, save and exit, then run `lupi greet`. List saved scripts with `lupi -s ls`.
 
-Rules:
-- `$arg0$` is the first required argument
-- `$arg1$` is the second required argument, and so on
-- `$?arg0$` is the first optional argument
-- `$?arg1$` is the second optional argument, and so on
-- required arguments must be passed, otherwise the script exits with an error
-- optional arguments may be omitted without crashing the script
-- if the script expects 2 required arguments and the user passes 3, the command exits with an error
-- if a required placeholder is missing, the command exits with an error
-
-### Short aliases
-| Alias | Full command |
-| ------------- | ------------- |
-| -h | help |
-| -v | version |
-| -s | script |
-| -s a | (script) create |
-| -s e | (script) edit |
-| -s rn | (script) rename |
-| -s rm | (script) remove |
-| -s ls | (script) list |
-
-Repository: https://github.com/0netervezer0/Lupi-Zsh-Addons
-
+See the [full command table](../README.md#managing-scripts) for importing, editing, renaming and removing scripts, or try the [example with required and optional arguments](../README.md#passing-arguments).
