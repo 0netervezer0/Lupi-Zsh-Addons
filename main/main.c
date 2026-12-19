@@ -39,10 +39,10 @@ static const char* normalize_command( const char* value ) {
     if ( strcmp( value, "-s" ) == 0 ) {
         return "script";
     }
-    if ( strcmp( value, "a" ) == 0 ) {
+    if ( strcmp( value, "ca" ) == 0 ) {
         return "create";
     }
-    if ( strcmp( value, "e" ) == 0 ) {
+    if ( strcmp( value, "ed" ) == 0 ) {
         return "edit";
     }
     if ( strcmp( value, "rn" ) == 0 ) {
@@ -103,11 +103,11 @@ int main( int argc, char* argv[] ) {
                 "      edit - edit .zshrc using nano\n"
                 "   Usage: script / -s [option] [script name]\n"
                 "     Options:\n"
-                "      edit / e [script name] - edit your script using nano\n"
+                "      edit   / ed [script name] - edit your script using nano\n"
                 "      rename / rn [old script name] [new script name] - rename your script\n"
                 "      remove / rm [script name] - remove your script\n"
-                "      list / ls - return a list of your scripts\n"
-                "      create / a [script name] [.sh file path] - create or copy a script\n"
+                "      list   / ls - return a list of your scripts\n"
+                "      create / ca [script name] [.sh file path] - create or copy a script\n"
                 "     Repository: https://github.com/0netervezer0/Lupi-Zsh-Addons\n", FLAG_WARN );
             return 1;
         }
@@ -314,11 +314,11 @@ int main( int argc, char* argv[] ) {
                 "      edit - edit .zshrc using nano\n"
                 "   Usage: script / -s [option] [script name]\n"
                 "     Options:\n"
-                "      edit / e [script name] - edit your script using nano\n"
+                "      edit   / ed [script name] - edit your script using nano\n"
                 "      rename / rn [old script name] [new script name] - rename your script\n"
                 "      remove / rm [script name] - remove your script\n"
-                "      list / ls - return a list of your scripts\n"
-                "      create / a [script name] [.sh file path] - create or copy a script\n"
+                "      list   / ls - return a list of your scripts\n"
+                "      create / ca [script name] [.sh file path] - create or copy a script\n"
                 "     Repository: https://github.com/0netervezer0/Lupi-Zsh-Addons\n", FLAG_WARN );
         } else {
             fprintf( stderr, "%s Lupi Zsh Addons v1.2.1\nUse:\n"
@@ -336,11 +336,11 @@ int main( int argc, char* argv[] ) {
                 "      edit - edit .zshrc using nano\n"
                 "   Usage: script / -s [option] [script name]\n"
                 "     Options:\n"
-                "      edit / e [script name] - edit your script using nano\n"
+                "      edit   / ed [script name] - edit your script using nano\n"
                 "      rename / rn [old script name] [new script name] - rename your script\n"
                 "      remove / rm [script name] - remove your script\n"
-                "      list / ls - return a list of your scripts\n"
-                "      create / a [script name] [.sh file path] - create or copy a script\n"
+                "      list   / ls - return a list of your scripts\n"
+                "      create / ca [script name] [.sh file path] - create or copy a script\n"
                 "     Repository: https://github.com/0netervezer0/Lupi-Zsh-Addons\n", FLAG_WARN );
         }
 
